@@ -36,7 +36,7 @@
   "crons": [
     {
       "name": "morning-report",
-      "cron_expr": "30 8 * * *",
+      "cron_expr": "30 10 * * *",
       "message": "Read the latest Poltergeist report and tell me whether anything got worse overnight.",
       "agent": "poltergeist",
       "persistent_session": true

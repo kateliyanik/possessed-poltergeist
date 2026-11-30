@@ -30,11 +30,11 @@ The verdict is `pass`, `warn` (only a latency limit was exceeded) or `fail`. Eac
 ## How it uses Kiro Crew
 | App Kit part | Here |
 |---|---|
-| **Backend process** (`backend/server.py`) | Runs hauntings on demand and nightly, stores reports as plain JSON files, serves the dashboard. Standard library only. |
+| **Backend process** (`backend/server.py`) | Runs hauntings on demand and once a day (from 02:00, or the first time the app is up after that if the computer was off), stores reports as plain JSON files, serves the dashboard. Standard library only. |
 | **Dashboard page** (`ui/`) | Verdict, relay latency, loss, every check with its numbers, and the last 14 nights. Enter an address and press **Haunt now**. |
 | **Agent** (`agents/poltergeist.json`) | Reads the newest and the previous report and explains what changed, in plain language. It suggests fixes; it never changes the server. |
 | **Skill** (`skills/haunting-playbook/`) | What each check means and the files in PossessionKit where each failure usually comes from. |
-| **Cron** (`morning-report`) | Every morning at 08:30 the agent reads the latest haunting and notifies you. |
+| **Cron** (`morning-report`) | Every morning at 10:30 the agent reads the latest haunting and notifies you. |
 
 The probe itself (`backend/haunt.py`) has its own small WebSocket client, so there is nothing to install. It also runs alone:
 ```bash
@@ -47,7 +47,7 @@ Needs Kiro Crew and Node.js 22 or newer (only to rebuild the page; the built pag
 kirocrew app install /path/to/possessed-poltergeist
 kirocrew app enable poltergeist      # Crew asks you to trust a third-party app first
 ```
-If Crew says the app requests permissions, approve them on the app's page (the page calls its own backend and the nightly job needs the schedule grant). Open the **Poltergeist** page in the dashboard, enter your server's address, and press **Haunt now**. The nightly haunting runs at 02:00 local time and the morning report at 08:30; change the hour in `~/.poltergeist/config.json` or through the API.
+If Crew says the app requests permissions, approve them on the app's page (the page calls its own backend and the nightly job needs the schedule grant). Open the **Poltergeist** page in the dashboard, enter your server's address, and press **Haunt now**. The daily haunting runs from 02:00 local time (and catches up if the computer was off then); the morning report is at 10:30. Change the haunting hour in `~/.poltergeist/config.json`, or the report time in `app.json`.
 
 Reports and settings live in `~/.poltergeist/` (set `POLTERGEIST_DATA` to move them): `latest.json`, `config.json` and `reports/`.
 

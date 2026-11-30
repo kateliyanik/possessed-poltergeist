@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from haunt import compare_reports, haunt  # noqa: E402
-from store import Store, clean_config  # noqa: E402
+from store import Store, clean_config, schedule_due  # noqa: E402
 
 PORT = int(os.environ.get("PORT", 9100))
 APP_NAME = os.environ.get("KIROCREW_APP_NAME", "poltergeist")
@@ -56,16 +56,16 @@ def run_haunting(trigger: str) -> dict | None:
 
 
 def scheduler() -> None:
-    """Once a night (the configured hour, local time), unless it already ran today."""
-    last_day = None
+    """Runs the daily haunting: from the configured hour, once a day, with a catch-up if the computer was off.
+
+    A failed run is retried at most once an hour, so a down server is not hammered.
+    """
+    last_attempt = -3600.0
     while True:
         time.sleep(30)
         try:
-            cfg = store.config()
-            now = datetime.now()
-            sched = cfg["schedule"]
-            if sched["enabled"] and cfg["target"] and now.hour == sched["hour"] and last_day != now.date():
-                last_day = now.date()
+            if time.monotonic() - last_attempt >= 3600 and schedule_due(datetime.now().astimezone(), store.config(), store.latest()) and not state["running"]:
+                last_attempt = time.monotonic()
                 run_haunting("schedule")
         except Exception as err:  # noqa: BLE001
             state["lastError"] = f"Scheduler: {err}"

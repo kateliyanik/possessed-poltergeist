@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+from datetime import datetime
 from pathlib import Path
 from haunt import base_urls
 
@@ -77,6 +78,25 @@ def clean_config(raw: dict, base: dict | None = None) -> tuple[dict | None, str]
                 return None, "schedule.hour must be a whole number from 0 to 23"
             cfg["schedule"]["hour"] = h
     return cfg, ""
+
+
+def schedule_due(now: datetime, cfg: dict, latest: dict | None) -> bool:
+    """Should the daily haunting run now? True from the configured hour onwards, once a day.
+
+    "From the hour onwards" matters on a laptop: if it was off at 02:00, the haunting runs
+    the first time the app is up after that, instead of waiting a whole day. ``now`` must be
+    timezone-aware local time. A run on this local date, however it was started, counts.
+    """
+    sched = cfg["schedule"]
+    if not sched["enabled"] or not cfg["target"] or now.hour < sched["hour"]:
+        return False
+    if latest:
+        try:
+            if datetime.fromisoformat(str(latest.get("startedAt"))).astimezone(now.tzinfo).date() == now.date():
+                return False
+        except (ValueError, TypeError):
+            pass
+    return True
 
 
 class Store:

@@ -9,6 +9,7 @@ import random
 import sys
 import tempfile
 import threading
+from datetime import datetime, timezone
 import unittest
 import urllib.error
 import urllib.request
@@ -121,6 +122,32 @@ class ConfigTests(unittest.TestCase):
                 self.assertTrue(2 <= cfg["phones"] <= 200 and 2 <= cfg["seconds"] <= 60 and 0 <= cfg["schedule"]["hour"] <= 23)
             else:
                 self.assertTrue(why)
+
+
+class ScheduleTests(unittest.TestCase):
+    CFG = {"target": "https://x.example", "schedule": {"enabled": True, "hour": 2}}
+
+    def at(self, hour, day=1):
+        return datetime(2026, 12, day, hour, 5, tzinfo=timezone.utc)
+
+    def test_runs_from_the_hour_once_a_day_and_catches_up_after_the_computer_was_off(self):
+        self.assertFalse(store_mod.schedule_due(self.at(1), self.CFG, None), "before the hour")
+        self.assertTrue(store_mod.schedule_due(self.at(2), self.CFG, None))
+        self.assertTrue(store_mod.schedule_due(self.at(9), self.CFG, None), "the laptop woke at 9: catch up")
+        ran_today = {"startedAt": self.at(2).isoformat()}
+        self.assertFalse(store_mod.schedule_due(self.at(9), self.CFG, ran_today), "already ran today")
+        ran_yesterday = {"startedAt": self.at(2, day=1).isoformat()}
+        self.assertTrue(store_mod.schedule_due(self.at(9, day=2), self.CFG, ran_yesterday))
+
+    def test_a_manual_run_counts_and_switches_are_respected(self):
+        self.assertFalse(store_mod.schedule_due(self.at(12), self.CFG, {"startedAt": self.at(11).isoformat(), "trigger": "manual"}))
+        off = {"target": "https://x.example", "schedule": {"enabled": False, "hour": 2}}
+        self.assertFalse(store_mod.schedule_due(self.at(12), off, None))
+        self.assertFalse(store_mod.schedule_due(self.at(12), {"target": "", "schedule": {"enabled": True, "hour": 2}}, None))
+
+    def test_a_broken_report_date_does_not_block_the_schedule(self):
+        for bad in ({"startedAt": "garbage"}, {"startedAt": None}, {}):
+            self.assertTrue(store_mod.schedule_due(self.at(9), self.CFG, bad), bad)
 
 
 class StoreTests(unittest.TestCase):
