@@ -1,5 +1,5 @@
 import { useAppApi, useAppInfo } from '@kirocrew/app-sdk'
-import { Card, CardTitle, PageHeader, StatCard } from '@kirocrew/app-sdk/ui'
+import { Badge, Btn, Card, CardTitle, Input, PageHeader, StatCard } from '@kirocrew/app-sdk/ui'
 import { useCallback, useEffect, useState } from 'react'
 
 // The dashboard proxies this to the backend's /api/<path>.
@@ -100,20 +100,21 @@ export default function Poltergeist() {
         <Card>
           <CardTitle>Server to haunt</CardTitle>
           <div className="flex gap-2 mt-2 flex-wrap">
-            <input
-              className="flex-1 min-w-[16rem] rounded border border-white/10 bg-black/20 px-3 py-2 text-sm"
-              aria-label="Server address"
-              placeholder="https://your-possessionkit-server"
-              value={target}
-              onChange={(e) => setTarget(e.target.value)}
-              maxLength={300}
-            />
-            <button className="rounded border border-white/20 px-3 py-2 text-sm" onClick={saveTarget} disabled={running}>
+            <div className="flex-1 min-w-[16rem]">
+              <Input
+                aria-label="Server address"
+                placeholder="https://your-possessionkit-server"
+                value={target}
+                onChange={(e) => setTarget(e.target.value)}
+                maxLength={300}
+              />
+            </div>
+            <Btn onClick={saveTarget} disabled={running}>
               Save
-            </button>
-            <button className="rounded bg-orange-500 text-black font-semibold px-3 py-2 text-sm" onClick={hauntNow} disabled={running || !target.trim()}>
+            </Btn>
+            <Btn primary busy={running} onClick={hauntNow} disabled={!target.trim()}>
               {running ? 'Haunting…' : 'Haunt now'}
-            </button>
+            </Btn>
           </div>
           {config && (
             <p className="text-xs text-muted mt-2">
@@ -146,7 +147,8 @@ export default function Poltergeist() {
             <ul className="mt-2 text-sm">
               {latest.checks.map((c) => (
                 <li key={c.name} className="py-1 border-b border-white/5">
-                  <strong>{c.ok ? '✓' : c.severity === 'warn' ? '!' : '✗'} {c.name}</strong>
+                  <Badge variant={c.ok ? 'ok' : c.severity === 'warn' ? 'warn' : 'err'}>{c.ok ? 'ok' : c.severity === 'warn' ? 'warn' : 'fail'}</Badge>{' '}
+                  <strong>{c.name}</strong>
                   <span className="text-muted"> {c.detail}</span>
                 </li>
               ))}
