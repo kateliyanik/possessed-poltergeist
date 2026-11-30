@@ -1,0 +1,55 @@
+{
+  "name": "poltergeist",
+  "version": "0.1.0",
+  "displayName": "Poltergeist",
+  "description": "A nightly haunting for a PossessionKit server: simulated phones join, steer, flood, reconnect and misbehave, and a Crew agent explains what got worse.",
+  "author": "kateliyanik",
+  "iconPath": "assets/icon.png",
+  "agents": [
+    "agents/poltergeist.json"
+  ],
+  "skills": [
+    "skills/haunting-playbook"
+  ],
+  "tags": [
+    "testing",
+    "monitoring",
+    "websocket",
+    "load-test",
+    "kiroween"
+  ],
+  "backend": {
+    "entryPoint": "backend/server.py",
+    "port": "auto",
+    "healthCheck": "/health"
+  },
+  "ui": {
+    "entry": "dist/index.mjs",
+    "pages": [
+      {
+        "route": "/apps/poltergeist",
+        "label": "Poltergeist",
+        "icon": "Ghost"
+      }
+    ]
+  },
+  "crons": [
+    {
+      "name": "morning-report",
+      "cron_expr": "30 8 * * *",
+      "message": "Read the latest Poltergeist report and tell me whether anything got worse overnight.",
+      "agent": "poltergeist",
+      "persistent_session": true
+    }
+  ],
+  "permissions": {
+    "api": [
+      "/api/apps/poltergeist"
+    ],
+    "events": [
+      "notification"
+    ],
+    "cron": true,
+    "network": true
+  }
+}
