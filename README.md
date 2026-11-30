@@ -5,6 +5,10 @@ It connects one simulated screen and dozens of simulated phones, makes them join
 
 Built for Kiroween 2026 with Kiro. Created during the Submission Period.
 
+![The Poltergeist page in the Kiro Crew dashboard: verdict, relay latency, input lost, the server address with Save and Haunt now, the ten checks of the latest run and the recent nights](docs/crew-dashboard.png)
+
+*The Poltergeist page in Kiro Crew, after a haunting of a deployed PossessionKit server: all ten checks passed with 20 simulated phones.*
+
 ## Why it exists
 PossessionKit's promise is fairness: one phone, one vote, and no phone can drown the room. Those promises break quietly: a proxy change drops WebSocket upgrades, a refactor loosens a rate limit, a deploy makes the join link say `http`. Nobody notices until a room of real people is standing there. Poltergeist checks the promises every night, against the real deployed server, the way a crowd would.
 
