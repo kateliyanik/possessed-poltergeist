@@ -44,7 +44,7 @@
   ],
   "permissions": {
     "api": [
-      "/api/apps/poltergeist"
+      "/apps/poltergeist"
     ],
     "events": [
       "notification"

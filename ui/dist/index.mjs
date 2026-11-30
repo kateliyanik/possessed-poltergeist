@@ -2,7 +2,7 @@ import { jsxs as a, Fragment as I, jsx as e } from "react/jsx-runtime";
 import { useAppApi as D, useAppInfo as V } from "@kirocrew/app-sdk";
 import { PageHeader as j, StatCard as g, Card as f, CardTitle as b } from "@kirocrew/app-sdk/ui";
 import { useState as l, useCallback as B, useEffect as C } from "react";
-const i = "/api/apps/poltergeist", $ = { pass: "All quiet", warn: "Restless", fail: "Haunted" };
+const i = "/apps/poltergeist/api", $ = { pass: "All quiet", warn: "Restless", fail: "Haunted" };
 function M() {
   const r = D(), { active: v } = V(), [s, k] = l(null), [w, P] = l([]), [d, A] = l(null), [m, y] = l(""), [o, N] = l(!1), [S, c] = l(""), [T, E] = l(!1), h = B(async () => {
     try {

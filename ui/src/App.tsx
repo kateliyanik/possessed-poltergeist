@@ -2,7 +2,8 @@ import { useAppApi, useAppInfo } from '@kirocrew/app-sdk'
 import { Card, CardTitle, PageHeader, StatCard } from '@kirocrew/app-sdk/ui'
 import { useCallback, useEffect, useState } from 'react'
 
-const BASE = '/api/apps/poltergeist'
+// The dashboard proxies this to the backend's /api/<path>.
+const BASE = '/apps/poltergeist/api'
 
 type Check = { name: string; ok: boolean; detail: string; severity?: string }
 type Report = {

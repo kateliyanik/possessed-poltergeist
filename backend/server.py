@@ -22,7 +22,8 @@ from store import Store, clean_config  # noqa: E402
 
 PORT = int(os.environ.get("PORT", 9100))
 APP_NAME = os.environ.get("KIROCREW_APP_NAME", "poltergeist")
-BASE = f"/api/apps/{APP_NAME}"
+# Kiro Crew's reverse proxy forwards /apps/<name>/api/<path> from the dashboard page to /api/<path> here.
+BASE = "/api"
 MAX_BODY = 4096
 
 store = Store()

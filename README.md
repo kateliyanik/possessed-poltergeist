@@ -43,7 +43,7 @@ Needs Kiro Crew and Node.js 22 or newer (only to rebuild the page; the built pag
 kirocrew app install /path/to/possessed-poltergeist
 kirocrew app enable poltergeist      # Crew asks you to trust a third-party app first
 ```
-Open the **Poltergeist** page in the dashboard, enter your server's address, and press **Haunt now**. The nightly haunting runs at 02:00 local time and the morning report at 08:30; change the hour in `~/.poltergeist/config.json` or through the API.
+If Crew says the app requests permissions, approve them on the app's page (the page calls its own backend and the nightly job needs the schedule grant). Open the **Poltergeist** page in the dashboard, enter your server's address, and press **Haunt now**. The nightly haunting runs at 02:00 local time and the morning report at 08:30; change the hour in `~/.poltergeist/config.json` or through the API.
 
 Reports and settings live in `~/.poltergeist/` (set `POLTERGEIST_DATA` to move them): `latest.json`, `config.json` and `reports/`.
 
