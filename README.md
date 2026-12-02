@@ -34,7 +34,7 @@ The verdict is `pass`, `warn` (only a latency limit was exceeded) or `fail`. Eac
 | **Dashboard page** (`ui/`) | Verdict, relay latency, loss, every check with its numbers, and the last 14 nights. Enter an address and press **Haunt now**. |
 | **Agent** (`agents/poltergeist.json`) | Reads the newest and the previous report and explains what changed, in plain language. It suggests fixes; it never changes the server. |
 | **Skill** (`skills/haunting-playbook/`) | What each check means and the files in PossessionKit where each failure usually comes from. |
-| **Cron** (`morning-report`) | Every morning at 10:30 the agent reads the latest haunting and notifies you. |
+| **Cron** (`morning-summary`) | Every morning at 10:30 a script cron (`backend/morning.py`, no model call) reads the newest two reports and sends one notification: the verdict, any failing check with its likely cause, and what got worse. It is a script, not an agent job, because an unattended agent cannot get its file reads approved; the first version failed for that reason. For a fuller explanation, ask the `poltergeist` agent in a chat. |
 
 The probe itself (`backend/haunt.py`) has its own small WebSocket client, so there is nothing to install. It also runs alone:
 ```bash

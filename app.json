@@ -35,11 +35,13 @@
   },
   "crons": [
     {
-      "name": "morning-report",
+      "name": "morning-summary",
       "cron_expr": "30 10 * * *",
-      "message": "Read the latest Poltergeist report and tell me whether anything got worse overnight.",
-      "agent": "poltergeist",
-      "persistent_session": true
+      "timezone": "Asia/Kolkata",
+      "message": "Poltergeist morning report: summarise the newest haunting and what got worse.",
+      "script": "backend/morning.py:run",
+      "timeout": 30,
+      "timeout_secs": 60
     }
   ],
   "permissions": {

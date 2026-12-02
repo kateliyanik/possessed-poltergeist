@@ -21,6 +21,7 @@ os.environ["POLTERGEIST_DATA"] = tempfile.mkdtemp(prefix="poltergeist-test-")
 
 import haunt  # noqa: E402
 import server  # noqa: E402
+import morning  # noqa: E402
 import store as store_mod  # noqa: E402
 
 
@@ -148,6 +149,59 @@ class ScheduleTests(unittest.TestCase):
     def test_a_broken_report_date_does_not_block_the_schedule(self):
         for bad in ({"startedAt": "garbage"}, {"startedAt": None}, {}):
             self.assertTrue(store_mod.schedule_due(self.at(9), self.CFG, bad), bad)
+
+
+class MorningTests(unittest.TestCase):
+    NOW = datetime(2026, 12, 2, 5, 0, tzinfo=timezone.utc)
+
+    def report(self, verdict="pass", hours_ago=3, failing=(), p95=50):
+        checks = [{"name": n, "ok": n not in failing, "detail": "d", "severity": "fail"} for n in ("health", "reconnect", "cleanup")]
+        return {"verdict": verdict, "target": "https://x.example", "phones": 20, "startedAt": (self.NOW.replace(hour=5 - hours_ago)).isoformat(), "checks": checks, "metrics": {"relay": {"p95": p95, "lossPct": 0}}}
+
+    def test_quiet_night(self):
+        text = morning.summary(self.report(), self.report(), now=self.NOW)
+        self.assertIn("All quiet", text)
+        self.assertIn("Nothing got worse", text)
+
+    def test_a_failing_check_names_the_likely_cause(self):
+        text = morning.summary(self.report("fail", failing=("reconnect",)), self.report(), now=self.NOW)
+        self.assertIn("Haunted", text)
+        self.assertIn("reconnect", text)
+        self.assertIn("conn.epoch", text)
+        self.assertNotIn("Nothing got worse", text)
+
+    def test_no_report_and_an_old_report(self):
+        self.assertIn("no haunting has run yet", morning.summary(None, None))
+        old = self.report()
+        old["startedAt"] = "2026-11-29T00:00:00+00:00"
+        self.assertIn("hours old", morning.summary(old, None, now=self.NOW))
+
+    def test_reads_the_newest_two_reports_and_skips_broken_files(self):
+        root = Path(tempfile.mkdtemp())
+        (root / "reports").mkdir()
+        (root / "reports" / "2026-12-01.json").write_text(json.dumps({"n": 1}))
+        (root / "reports" / "2026-12-02.json").write_text(json.dumps({"n": 2}))
+        latest, previous = morning.load(root)
+        self.assertEqual((latest["n"], previous["n"]), (2, 1))
+        (root / "reports" / "2026-12-03.json").write_text("{broken")
+        latest, previous = morning.load(root)
+        self.assertEqual(latest["n"], 2)
+
+    def test_run_sends_exactly_one_notification(self):
+        sent = []
+
+        class Ctx:
+            def notify(self, text, **kw):
+                sent.append(text)
+
+        root = Path(tempfile.mkdtemp())
+        os.environ["POLTERGEIST_DATA"] = str(root)
+        try:
+            morning.run(Ctx())
+        finally:
+            os.environ["POLTERGEIST_DATA"] = os.environ.get("POLTERGEIST_TEST_DATA", tempfile.mkdtemp())
+        self.assertEqual(len(sent), 1)
+        self.assertIn("no haunting has run yet", sent[0])
 
 
 class StoreTests(unittest.TestCase):
